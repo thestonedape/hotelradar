@@ -85,6 +85,7 @@ export function createApp(client: Client, isReady = () => true) {
   const frontend = path.resolve(__dirname, __filename.endsWith(".ts") ? "../../frontend/dist" : "../../../frontend/dist");
   app.use("/assets", express.static(path.join(frontend, "assets"), { maxAge: "1y", immutable: true }));
   app.use(express.static(frontend));
+  app.get("/results", (_, res) => res.sendFile(path.join(frontend, "index.html")));
   return app;
 }
 

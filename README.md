@@ -16,7 +16,7 @@ If one supplier fails or takes too long, the workflow uses the other supplier's 
 
 ## Project structure
 
-* `frontend/`: React search form and results.
+* `frontend/`: React homepage, destination search and results page.
 * `backend/`: Express API, Temporal workflow, worker, supplier APIs and tests.
 * `Dockerfile` and `compose.yaml`: Local and container setup.
 * `render.yaml`: Render deployment configuration.
@@ -123,7 +123,7 @@ Keep the API key out of Git. The health check endpoint is `/health`.
 
 ## Limitations
 
-* Hotel data and prices are mocked. Rates vary by city but not by travel dates. Rates use fixed amounts in each currency rather than a live exchange rate. There is no live inventory or booking.
+* Hotel data and prices are mocked. Rates vary by city but not by travel dates. Rates use fixed amounts in each currency rather than a live exchange rate. Hotel and destination photography is illustrative. There is no live inventory or booking.
 * Prices are per night rather than for the entire stay.
 * If one supplier fails and the other returns no hotels, the search returns an error since the results are incomplete.
 * The free Render service can sleep when idle, so the first request may take longer.

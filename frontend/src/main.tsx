@@ -1,133 +1,148 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { SearchForm } from "./SearchForm";
+import { defaultSearch, readSearch, formatPrice, formatStay, stayNights, type Rate } from "./search";
 import "./styles.css";
 
-type Rate = { hotelId: string; name: string; price: number; currency: "INR" | "USD"; supplier: "A" | "B" };
+const popular = [
+  { city: "New Delhi", country: "India", image: "delhi.webp" },
+  { city: "Mumbai", country: "India", image: "mumbai.webp" },
+  { city: "Singapore", country: "Singapore", image: "singapore.webp" },
+  { city: "Dubai", country: "United Arab Emirates", image: "dubai.webp" },
+];
 
-const destinations = {
-  India: ["New Delhi", "Mumbai", "Bengaluru", "Jaipur"],
-  International: ["Singapore", "Dubai", "Bangkok", "London", "Paris"],
-};
-
-function dateValue(date = new Date()) {
-  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+function Header() {
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <a className="brand" href="/" aria-label="HotelRadar home">Hotel<span>Radar</span></a>
+        <nav aria-label="Main navigation">
+          <a href="/#hotel-search">Find hotels</a>
+          <a href="/#destinations">Destinations</a>
+        </nav>
+      </div>
+    </header>
+  );
 }
 
-function nextDay(value: string) {
-  const date = new Date(value + "T12:00:00");
-  date.setDate(date.getDate() + 1);
-  return dateValue(date);
-}
+function Home() {
+  const [input, setInput] = useState(defaultSearch);
 
-function App() {
-  const today = dateValue();
-  const [city, setCity] = useState("");
-  const [checkIn, setCheckIn] = useState(today);
-  const [checkOut, setCheckOut] = useState(() => nextDay(today));
-  const [rate, setRate] = useState<Rate | null>(null);
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-  const request = useRef<AbortController | null>(null);
-
-  function clearResult() {
-    setRate(null);
-    setMessage("");
-  }
-
-  async function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (request.current) return;
-    clearResult();
-    if (!city || !checkIn || !checkOut || checkIn >= checkOut) {
-      setMessage("Select a destination and a check-out date after check-in.");
-      return;
-    }
-
-    const controller = new AbortController();
-    request.current = controller;
-    setLoading(true);
-    try {
-      const response = await fetch("/api/search-hotels", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ city, checkIn, checkOut }),
-        signal: controller.signal,
-      });
-      const data = await response.json().catch(() => null);
-      if (!response.ok || !data) throw new Error(data?.error ?? "Search service unavailable. Please try again.");
-      setRate(data);
-    } catch (error) {
-      setMessage(controller.signal.aborted ? "Search cancelled."
-        : error instanceof Error ? error.message : "Search failed.");
-    } finally {
-      request.current = null;
-      setLoading(false);
-    }
+  function chooseCity(city: string) {
+    setInput(previous => ({ ...previous, city }));
+    document.getElementById("hotel-search")?.scrollIntoView({ block: "center" });
+    document.querySelector<HTMLSelectElement>("select[name=city]")?.focus({ preventScroll: true });
   }
 
   return (
-    <>
-      <header className="site-header">
-        <div className="header-inner">
-          <span className="brand">Hotel<span>Radar</span></span>
+    <main className="home page">
+      <section className="hero">
+        <div className="hero-copy">
+          <h1>Find a hotel at the right price.</h1>
+          <p>Compare nightly rates from two suppliers in one search.</p>
         </div>
-      </header>
-      <main>
-        <h1>Find a hotel</h1>
-        <p className="intro">Compare nightly hotel rates from two suppliers.</p>
-        <form onSubmit={search}>
-          <label>Destination
-            <select required value={city} onChange={e => { setCity(e.target.value); clearResult(); }} disabled={loading}>
-              <option value="" disabled>Choose a city</option>
-              {Object.entries(destinations).map(([region, cities]) =>
-                <optgroup key={region} label={region}>
-                  {cities.map(city => <option key={city}>{city}</option>)}
-                </optgroup>
-              )}
-            </select>
-          </label>
-          <label>Check-in
-            <input required type="date" min={today} value={checkIn} disabled={loading}
-              onChange={e => {
-                const value = e.target.value;
-                setCheckIn(value);
-                if (value && checkOut <= value) setCheckOut(nextDay(value));
-                clearResult();
-              }} />
-          </label>
-          <label>Check-out
-            <input required type="date" value={checkOut} min={checkIn ? nextDay(checkIn) : today}
-              onChange={e => { setCheckOut(e.target.value); clearResult(); }} disabled={loading} />
-          </label>
-          {loading
-            ? <button key="cancel" type="button" className="cancel" onClick={e => { e.preventDefault(); request.current?.abort(); }}>Cancel search</button>
-            : <button key="search" type="submit">Search hotels</button>}
-        </form>
-        <section aria-live="polite" className="results">
-          {loading && <p className="status"><span className="spinner" aria-hidden="true" /> Comparing hotel rates…</p>}
-          {message && <p className={message === "Search cancelled." ? "status" : "status error"}>{message}</p>}
-          {rate && <>
-            <div className="result-heading">
-              <h2>Lowest available rate</h2>
-              <span>{city}</span>
-            </div>
-            <article className="result">
+        <img src="/images/hero.webp" alt="Sunlit hotel courtyard and swimming pool" fetchPriority="high" />
+      </section>
+      <div className="home-search"><SearchForm value={input} onChange={setInput} /></div>
+      <section id="destinations" className="destinations">
+        <h2>Popular destinations</h2>
+        <div className="destination-grid">
+          {popular.map(({ city, country, image }) => (
+            <button key={city} type="button" className="destination-card" onClick={() => chooseCity(city)}>
+              <img src={`/images/${image}`} alt="" loading="lazy" />
+              <span className="destination-copy"><strong>{city}</strong><span>{country}</span></span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function Results() {
+  const [query] = useState(readSearch);
+  const [input, setInput] = useState(() => query ?? defaultSearch());
+  const [rate, setRate] = useState<Rate | null>(null);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(Boolean(query));
+  const [editing, setEditing] = useState(false);
+  const request = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!query) return;
+    document.title = `Hotels in ${query.city} | HotelRadar`;
+    const controller = new AbortController();
+    request.current = controller;
+    let active = true;
+
+    async function search() {
+      try {
+        const response = await fetch("/api/search-hotels", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(query),
+          signal: controller.signal,
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data) throw new Error(data?.error ?? "Search service unavailable. Please try again.");
+        if (active) setRate(data);
+      } catch (error) {
+        if (active) setMessage(controller.signal.aborted ? "Search cancelled."
+          : error instanceof Error ? error.message : "Search failed.");
+      } finally {
+        if (active) { request.current = null; setLoading(false); }
+      }
+    }
+
+    void search();
+    return () => { active = false; controller.abort(); };
+  }, [query]);
+
+  const nights = query ? stayNights(query) : 0;
+  return (
+    <main className="results-page page">
+      <a className="back-link" href="/">← New search</a>
+      <h1>{query ? `Hotels in ${query.city}` : "Search hotels"}</h1>
+      {query && <p className="stay-summary">{formatStay(query)} · {nights} {nights === 1 ? "night" : "nights"}</p>}
+      {query && !loading && (
+        <button type="button" className="edit-search" aria-expanded={editing} aria-controls="result-search"
+          onClick={() => setEditing(!editing)}>{editing ? "Hide search" : "Edit search"}</button>
+      )}
+      <div id="result-search" className={editing || !query ? "result-search expanded" : "result-search"}>
+        <SearchForm value={input} onChange={setInput} loading={loading} onCancel={() => request.current?.abort()} />
+      </div>
+      <section className="results" aria-live="polite">
+        {loading && <div className="status">
+          <span className="spinner" aria-hidden="true" /><span>Comparing hotel rates…</span>
+          <button type="button" className="mobile-cancel" onClick={() => request.current?.abort()}>Cancel search</button>
+        </div>}
+        {!query && <p className="status">Choose a destination and valid travel dates to search.</p>}
+        {message && <p className={message === "Search cancelled." ? "status" : "status error"}>{message}</p>}
+        {rate && query && (
+          <article className="result-card">
+            <img src={rate.hotelId === "2" ? "/images/garden.webp" : "/images/grand.webp"} alt="Representative hotel room" />
+            <div className="result-details">
               <div className="hotel">
-                <h3>{rate.name}</h3>
-                <p>Supplier {rate.supplier}</p>
+                <p className="rate-label">Lowest available rate</p>
+                <h2>{rate.name}</h2>
+                <p>{query.city}</p>
+                <p className="supplier">Supplier {rate.supplier}</p>
               </div>
               <div className="price">
-                <strong>{new Intl.NumberFormat(rate.currency === "INR" ? "en-IN" : "en-US", {
-                  style: "currency", currency: rate.currency, minimumFractionDigits: 0, maximumFractionDigits: 2,
-                }).format(rate.price)}</strong>
+                <strong>{formatPrice(rate.price, rate.currency)}</strong>
                 <span>per night · {rate.currency}</span>
+                {nights > 1 && <p className="room-total">{formatPrice(rate.price * nights, rate.currency)} for {nights} nights</p>}
               </div>
-            </article>
-          </>}
-        </section>
-      </main>
-    </>
+            </div>
+          </article>
+        )}
+      </section>
+    </main>
   );
+}
+
+function App() {
+  return <><Header />{window.location.pathname.replace(/\/$/, "") === "/results" ? <Results /> : <Home />}</>;
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
