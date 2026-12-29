@@ -72,7 +72,7 @@ Example JSON request body:
 }
 ```
 
-The response contains the hotel ID, hotel name, price in USD per night and supplier. Invalid input returns 400, no hotels returns 404 and unavailable supplier results return 502. Workflow or service errors return 503.
+The response contains the hotel ID, hotel name, nightly price, currency and supplier. Indian destinations use INR and international destinations use USD. Invalid input returns 400, no hotels returns 404 and unavailable supplier results return 502. Workflow or service errors return 503.
 
 The two mock supplier endpoints are:
 
@@ -123,7 +123,7 @@ Keep the API key out of Git. The health check endpoint is `/health`.
 
 ## Limitations
 
-* Hotel data and prices are mocked. Rates vary by city but not by travel dates. There is no live inventory or booking.
+* Hotel data and prices are mocked. Rates vary by city but not by travel dates. Rates use fixed amounts in each currency rather than a live exchange rate. There is no live inventory or booking.
 * Prices are per night rather than for the entire stay.
 * If one supplier fails and the other returns no hotels, the search returns an error since the results are incomplete.
 * The free Render service can sleep when idle, so the first request may take longer.

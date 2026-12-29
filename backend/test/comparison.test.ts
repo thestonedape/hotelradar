@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { compareRates } from "../src/comparison";
 import type { Hotel } from "../src/types";
 
-const hotel = (price: number): Hotel => ({ hotelId: "1", name: "Grand Hotel", price });
+const hotel = (price: number): Hotel => ({ hotelId: "1", name: "Grand Hotel", price, currency: "USD" });
 
 const cases = [
   { name: "A cheaper", a: [hotel(80)], b: [hotel(100)], supplier: "A" },

@@ -1,29 +1,59 @@
-:root { font: 16px/1.5 system-ui, sans-serif; color: #193b37; background: #f4f6f3; font-synthesis: none; }
+:root {
+  font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #202a32;
+  background: #f7f7f4;
+  font-synthesis: none;
+  --muted: #606a72;
+  --line: #dfe2df;
+  --accent: #214f40;
+}
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 760px; margin: auto; padding: 45px 24px 30px; }
-.brand { font-size: 23px; font-weight: 750; letter-spacing: -1px; }
-.brand span { color: #187d6b; }
-.intro { margin: 52px 0 26px; }
-h1 { font-size: clamp(35px, 6vw, 54px); letter-spacing: -.055em; line-height: 1.09; margin: 0 0 14px; }
-p { color: #526864; margin: 0; }
-form, .result { background: white; border: 1px solid #dce5df; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px #153e3b08; }
-label { display: flex; flex-direction: column; gap: 7px; font-weight: 600; font-size: 14px; }
-input, select { width: 100%; min-width: 0; min-height: 47px; padding: 10px 12px; border: 1px solid #cbd8d1; background: #fafbf9; border-radius: 8px; font: inherit; color: #193b37; }
-input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #76cbb3; outline-offset: 2px; }
-.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 17px; }
-.actions { display: flex; gap: 10px; margin-top: 22px; }
-button { flex: 1; cursor: pointer; min-height: 48px; border: 0; border-radius: 8px; background: #153e3b; color: white; font: 600 15px system-ui; }
-button:disabled { opacity: .65; cursor: wait; }
-.cancel { flex: 0 0 92px; background: #e9efeb; color: #193b37; }
-.results { margin-top: 20px; }
-.status { padding: 16px 20px; border-radius: 10px; background: #e7efeb; }
-.result { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
-.result > div:first-child { min-width: 0; overflow-wrap: anywhere; }
-.result small { font-weight: 600; color: #187d6b; }
-h2 { font-size: 22px; line-height: 1.2; margin: 8px 0 5px; }
-.price { flex-shrink: 0; text-align: right; white-space: nowrap; }
-.price strong { display: block; font-size: 28px; letter-spacing: -.04em; }
-.price span, footer { color: #526864; font-size: 13px; }
-footer { margin-top: 24px; text-align: center; }
-@media (max-width: 440px) { main { padding: 27px 16px; } .intro { margin-top: 36px; } form, .result { padding: 18px; } .dates { grid-template-columns: 1fr; } }
+.site-header { background: #fff; border-bottom: 1px solid var(--line); }
+.header-inner { max-width: 1080px; margin: auto; min-height: 66px; padding: 0 28px; display: flex; align-items: center; }
+.brand { font-size: 22px; font-weight: 750; letter-spacing: -.9px; color: #222d2a; }
+.brand span { color: var(--accent); font-weight: 500; }
+main { max-width: 1080px; margin: auto; padding: 54px 28px 32px; }
+h1 { font-size: clamp(32px, 4vw, 42px); line-height: 1.15; font-weight: 650; letter-spacing: -1.5px; margin: 0 0 10px; }
+p { color: var(--muted); margin: 0; }
+.intro { margin-bottom: 27px; }
+form { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-weight: 600; font-size: 13px; }
+input, select { width: 100%; min-width: 0; min-height: 46px; padding: 10px 11px; border: 1px solid #c9cfcc; background: #fff; border-radius: 5px; font: 400 15px/1.4 system-ui, sans-serif; color: #202a32; }
+input:disabled, select:disabled { background: #f5f6f4; color: var(--muted); }
+button { min-width: 152px; min-height: 46px; padding: 0 21px; border: 1px solid var(--accent); border-radius: 5px; background: var(--accent); color: #fff; font: 600 15px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+button:hover { background: #183d30; }
+button.cancel { background: #fff; color: var(--accent); }
+button.cancel:hover { background: #edf2ef; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #4f806a; outline-offset: 2px; }
+.results:not(:empty) { margin-top: 33px; }
+.result-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
+.result-heading h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.3px; }
+.result-heading span { color: var(--muted); font-size: 14px; }
+.result { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.hotel { min-width: 0; overflow-wrap: anywhere; }
+.hotel h3 { margin: 0 0 5px; font-size: 21px; line-height: 1.25; letter-spacing: -.35px; font-weight: 650; }
+.hotel p, .price span { font-size: 13px; color: var(--muted); }
+.price { flex-shrink: 0; text-align: right; }
+.price strong { display: block; font-size: 29px; font-weight: 650; color: var(--accent); letter-spacing: -.6px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.status { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.status.error { color: #a0342d; }
+.spinner { width: 15px; height: 15px; flex: 0 0 15px; border-radius: 50%; border: 2px solid #cbd9d1; border-top-color: var(--accent); animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 780px) {
+  form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  form > :first-child, form > button { grid-column: 1 / -1; }
+  main { padding-top: 36px; }
+}
+@media (max-width: 480px) {
+  .header-inner, main { padding-left: 18px; padding-right: 18px; }
+  .header-inner { min-height: 58px; }
+  main { padding-top: 28px; }
+  .intro { font-size: 15px; margin-bottom: 20px; }
+  form { padding: 16px; gap: 13px; grid-template-columns: 1fr; }
+  .result { padding: 18px 16px; gap: 16px; flex-wrap: wrap; }
+  .price { text-align: left; }
+  .hotel { flex-basis: 100%; }
+  .results:not(:empty) { margin-top: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

@@ -1,5 +1,5 @@
 import { Context } from "@temporalio/activity";
-import type { Hotel, SearchInput, Supplier } from "./types";
+import { currencyForCity, type Hotel, type SearchInput, type Supplier } from "./types";
 
 export async function fetchHotels(supplier: Supplier, input: SearchInput): Promise<Hotel[]> {
   const context = Context.current();
@@ -25,7 +25,7 @@ export async function fetchHotels(supplier: Supplier, input: SearchInput): Promi
     const hotels: unknown = await response.json();
     if (!Array.isArray(hotels) || hotels.some(hotel =>
       !hotel || typeof hotel.hotelId !== "string" || typeof hotel.name !== "string"
-      || !Number.isFinite(hotel.price) || hotel.price < 0)) {
+      || !Number.isFinite(hotel.price) || hotel.price < 0 || hotel.currency !== currencyForCity(input.city))) {
       throw new Error(`Supplier ${supplier}: invalid hotel response`);
     }
     return hotels;

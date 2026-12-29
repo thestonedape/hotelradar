@@ -56,6 +56,7 @@ test("HotelRadar workflow scenarios", { timeout: 120_000 }, async t => {
           const result = await run(a, b);
           assert.equal(result.supplier, supplier);
           assert.equal(result.price, price);
+          assert.equal(result.currency, "USD");
           if (a === "slow" || a === "timeout") assert.ok(Date.now() - started < 7500, "Must not wait for slow supplier");
         });
       }
@@ -89,13 +90,25 @@ test("HotelRadar workflow scenarios", { timeout: 120_000 }, async t => {
         assert.equal((await fetch(`${base}/health`)).status, 200);
       });
       await t.test("HTTP API compares destination-specific normal prices", async () => {
-        for (const [city, supplier, price] of [["Singapore", "B", 110], ["New Delhi", "A", 95]] as const) {
+        for (const [city, supplier, price, currency] of [
+          ["Singapore", "B", 110, "USD"], ["New Delhi", "A", 7800, "INR"],
+          ["Mumbai", "B", 10200, "INR"], ["Paris", "A", 150, "USD"],
+        ] as const) {
           const response = await searchApi({ ...input, city });
           assert.equal(response.status, 200);
           const rate = await response.json();
           assert.equal(rate.supplier, supplier);
           assert.equal(rate.price, price);
+          assert.equal(rate.currency, currency);
         }
+      });
+      await t.test("Indian supplier scenarios use rupees", async () => {
+        const response = await searchApi({ ...input, city: "New Delhi", scenarioA: "tie", scenarioB: "tie" });
+        assert.equal(response.status, 200);
+        const rate = await response.json();
+        assert.equal(rate.supplier, "A");
+        assert.equal(rate.price, 9000);
+        assert.equal(rate.currency, "INR");
       });
       await t.test("HTTP API returns useful error statuses", async () => {
         assert.equal((await searchApi({ ...input, checkOut: input.checkIn })).status, 400);
