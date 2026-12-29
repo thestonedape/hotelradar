@@ -59,6 +59,24 @@ function Home() {
   );
 }
 
+function LoadingResult({ onCancel }: { onCancel: () => void }) {
+  return (
+    <>
+      <div className="loading-status">
+        <p>Comparing hotel rates…</p>
+        <button type="button" className="mobile-cancel" onClick={onCancel}>Cancel search</button>
+      </div>
+      <div className="result-card skeleton-card" aria-hidden="true">
+        <div className="skeleton-image" />
+        <div className="result-details">
+          <div className="skeleton-hotel"><span /><span /><span /><span /></div>
+          <div className="skeleton-price"><span /><span /></div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 function Results() {
   const [query] = useState(readSearch);
   const [input, setInput] = useState(() => query ?? defaultSearch());
@@ -112,10 +130,7 @@ function Results() {
         <SearchForm value={input} onChange={setInput} loading={loading} onCancel={() => request.current?.abort()} />
       </div>
       <section className="results" aria-live="polite">
-        {loading && <div className="status">
-          <span className="spinner" aria-hidden="true" /><span>Comparing hotel rates…</span>
-          <button type="button" className="mobile-cancel" onClick={() => request.current?.abort()}>Cancel search</button>
-        </div>}
+        {loading && <LoadingResult onCancel={() => request.current?.abort()} />}
         {!query && <p className="status">Choose a destination and valid travel dates to search.</p>}
         {message && <p className={message === "Search cancelled." ? "status" : "status error"}>{message}</p>}
         {rate && query && (
